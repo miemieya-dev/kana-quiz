@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五十音 読み方チェック</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f7f4ee">
+<meta name="description" content="随机出题的五十音读音自测工具，可自选检验范围，支持朗读自测与罗马音输入两种模式。">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="五十音自测">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+JP:wght@400;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --paper:#f7f4ee;
+    --ink:#23201c;
+    --ink-soft:#4a443c;
+    --muted:#8c8375;
+    --line:#e4ddd1;
+    --card:#fffdf9;
+    --accent:#c0472f;
+    --accent-soft:#f7e5e0;
+    --ok:#2f6b52;
+    --ok-soft:#e2efe8;
+    --bad:#b03a2e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 500px at 15% -10%, #fffef9 0%, rgba(255,254,249,0) 60%),
+      radial-gradient(700px 400px at 100% 0%, #f2ece0 0%, rgba(242,236,224,0) 55%),
+      var(--paper);
+    font-family:'Noto Sans SC',system-ui,-apple-system,'Microsoft YaHei',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1140px;margin:0 auto;padding:34px 20px 56px}
+
+  /* ---------- 头部 ---------- */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;gap:14px;align-items:center}
+  .brand-mark{
+    width:44px;height:44px;border-radius:12px;flex:0 0 44px;
+    background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-family:'Noto Serif JP','Yu Mincho',serif;font-size:22px;line-height:1;
+    box-shadow:0 10px 20px -14px rgba(35,32,28,.9);
+  }
+  .brand h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.02em;font-family:'Noto Serif JP','Songti SC',serif}
+  .brand p{margin:4px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+  .head-stats{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 12px;border-radius:999px;background:#fff;
+    border:1px solid var(--line);font-size:12.5px;color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .chip b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .chip.accent{border-color:#eccfc7;background:var(--accent-soft);color:#8d3624}
+  .chip.accent b{color:#8d3624}
+
+  /* ---------- 布局 ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:20px;align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;
+    box-shadow:0 1px 2px rgba(35,32,28,.03),0 24px 40px -34px rgba(35,32,28,.6);
+  }
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .panel-title{font-size:14px;font-weight:600;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+  .panel-title::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--accent)}
+  .hint{font-size:11.5px;color:var(--muted)}
+
+  /* ---------- 分类标签 ---------- */
+  .tabs{display:inline-flex;background:#f2ede3;border-radius:11px;padding:4px;gap:2px}
+  .tab{
+    border:0;background:transparent;color:var(--ink-soft);font-size:12.5px;
+    padding:7px 13px;border-radius:8px;cursor:pointer;font-family:inherit;transition:.16s;
+    white-space:nowrap;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 2px 6px -4px rgba(35,32,28,.5)}
+
+  /* ---------- 假名网格 ---------- */
+  .grid{margin-top:6px}
+  .grid-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .row-label{
+    flex:0 0 46px;width:46px;padding:6px 0;border:0;background:none;cursor:pointer;
+    font-family:inherit;font-size:11.5px;color:var(--muted);text-align:left;border-radius:6px;
+    transition:.16s;
+  }
+  .row-label:hover{color:var(--ink)}
+  .row-label.on{color:var(--accent);font-weight:600}
+  .cells{display:flex;flex-wrap:wrap;gap:6px}
+  .cell{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:#fff;
+    cursor:pointer;transition:transform .14s,background .14s,border-color .14s,color .14s;
+    font-family:inherit;color:var(--ink);min-width:58px;
+  }
+  .cell:hover{transform:translateY(-2px);border-color:#cfc5b3}
+  .cell-kana{
+    display:flex;align-items:baseline;gap:3px;white-space:nowrap;
+    font-family:'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN',serif;font-size:16px;line-height:1.15;
+  }
+  .cell-kana i{font-style:normal;font-size:12.5px;color:#a79d8d}
+  .cell-romaji{font-size:9.5px;color:var(--muted);letter-spacing:.04em}
+  .cell.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .cell.on .cell-kana i{color:#b8ae9d}
+  .cell.on .cell-romaji{color:#c8bfaf}
+
+  .row-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .link-btn{
+    border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;
+    font-size:11.5px;color:var(--ink-soft);cursor:pointer;font-family:inherit;transition:.15s;
+  }
+  .link-btn:hover{border-color:#cfc5b3;background:#fdfbf6}
+  .link-btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+  /* ---------- 设置行 ---------- */
+  .settings{margin-top:16px;display:grid;gap:14px}
+  .setting{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .setting-label{font-size:12.5px;color:var(--ink-soft);letter-spacing:.02em}
+  .segmented{display:inline-flex;background:#f2ede3;border-radius:10px;padding:3px;gap:2px}
+  .seg{border:0;background:transparent;padding:6px 11px;border-radius:8px;font-size:12px;color:var(--ink-soft);cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+  .seg.on{background:#fff;font-weight:600;color:var(--ink);box-shadow:0 2px 6px -4px rgba(35,32,28,.5)}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:150px;height:4px;border-radius:2px;
+    background:linear-gradient(90deg,var(--ink) var(--fill,50%),#e6dfd2 var(--fill,50%));outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;
+    border:2px solid var(--ink);cursor:pointer;box-shadow:0 2px 6px -2px rgba(35,32,28,.5);
+  }
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:pointer}
+  .len-val{font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+
+  /* ---------- 答题区 ---------- */
+  .quiz-panel{position:sticky;top:18px}
+  @media (max-width:920px){.quiz-panel{position:static}}
+  .quiz-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+  .stage{
+    position:relative;border-radius:16px;border:1px solid var(--line);
+    background:
+      radial-gradient(600px 200px at 50% 0%, #fffdf8 0%, rgba(255,253,248,0) 70%),
+      #fbf8f2;
+    min-height:236px;padding:22px 16px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    overflow:hidden;
+  }
+  .stage::after{
+    content:"";position:absolute;inset:10px;border-radius:12px;border:1px solid rgba(196,71,47,.13);pointer-events:none;
+  }
+  .placeholder{text-align:center;color:var(--muted);font-size:13px;line-height:1.9}
+  .placeholder .jp{
+    display:block;font-family:'Noto Serif JP','Yu Mincho',serif;font-size:30px;color:#ded5c5;letter-spacing:.3em;margin-bottom:10px;
+  }
+  .chars{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:stretch}
+  .char{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    padding:14px 16px;min-width:88px;border-radius:14px;background:#fff;
+    border:1px solid var(--line);box-shadow:0 14px 24px -22px rgba(35,32,28,.9);
+  }
+  .glyph{
+    font-family:'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN',serif;
+    font-size:clamp(38px,6.4vw,58px);line-height:1;color:var(--ink);letter-spacing:.02em;
+  }
+  .romaji{
+    font-size:13px;color:var(--accent);letter-spacing:.06em;height:16px;
+    opacity:0;transform:translateY(4px);transition:.22s;
+  }
+  .romaji.show{opacity:1;transform:none}
+  .char.type{padding:10px 6px;min-width:76px;gap:6px}
+  .char.type .glyph{font-size:clamp(30px,8.4vw,46px)}
+  .k-input{
+    width:60px;padding:7px 4px;border:1px solid var(--line);border-radius:9px;background:#fff;
+    font-family:'SF Mono',ui-monospace,Consolas,monospace;font-size:14px;letter-spacing:.05em;
+    text-align:center;color:var(--ink);outline:none;transition:.15s;
+  }
+  .k-input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(35,32,28,.06)}
+  .k-input.ok{border-color:#a9cbb9;background:var(--ok-soft);color:var(--ok)}
+  .k-input.bad{border-color:#e6b7ac;background:#fbeae7;color:var(--bad);text-decoration:line-through;text-decoration-color:#dda79b}
+  .full-answer{
+    font-size:15px;letter-spacing:.14em;color:var(--accent);text-align:center;
+    opacity:0;transform:translateY(6px);transition:.24s;min-height:22px;
+  }
+  .full-answer.show{opacity:1;transform:none}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn{
+    flex:1 1 0;min-width:104px;border-radius:11px;padding:12px 14px;font-size:13.5px;font-family:inherit;
+    cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);transition:.15s;font-weight:500;
+    white-space:nowrap;
+  }
+  .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 18px -16px rgba(35,32,28,.8)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.ok{background:var(--ok-soft);border-color:#bcd8c9;color:var(--ok)}
+  .btn.ok:hover:not(:disabled){background:#d7e9e0}
+  .btn.bad{background:#fbeae7;border-color:#eec9c1;color:var(--bad)}
+  .btn.bad:hover:not(:disabled){background:#f7ded9}
+  .btn.ghost{background:transparent}
+  .kbd{font-size:10.5px;opacity:.55;margin-left:5px;letter-spacing:0}
+
+  .footnote{margin-top:12px;font-size:11px;color:var(--muted);line-height:1.8}
+  .footnote b{color:var(--ink-soft);font-weight:500}
+
+  /* 计时 & 输入 */
+  .timer-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .mini-chip{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+    background:#f5f1e8;font-size:11.5px;color:var(--muted);border:1px solid #ece5d8;white-space:nowrap;
+  }
+  .mini-chip b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;font-size:12.5px;min-width:40px;text-align:right}
+  .input-row{display:none;margin-top:14px}
+  .input-row.show{display:block}
+  .romaji-input{
+    width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    font-family:'SF Mono',ui-monospace,Consolas,monospace;font-size:17px;letter-spacing:.1em;text-align:center;
+    color:var(--ink);outline:none;transition:.15s;
+  }
+  .romaji-input::placeholder{font-family:'Noto Sans SC',sans-serif;font-size:12.5px;letter-spacing:.02em;color:#b3aa9b}
+  .romaji-input:focus{border-color:#bdb3a2;box-shadow:0 0 0 3px rgba(35,32,28,.05)}
+  .romaji-input.ok{border-color:#a9cbb9;background:var(--ok-soft)}
+  .romaji-input.bad{border-color:#e6b7ac;background:#fbeae7}
+  .input-note{font-size:10.5px;color:var(--muted);text-align:center;margin-top:7px;letter-spacing:.02em}
+  .result-banner{font-size:12.5px;text-align:center;min-height:18px;margin-top:10px;letter-spacing:.02em;opacity:0;transition:.2s}
+  .result-banner.show{opacity:1}
+  .result-banner.ok{color:var(--ok)}
+  .result-banner.bad{color:var(--bad)}
+
+  /* 视图切换 & 统计页 */
+  .head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .view-tabs{display:inline-flex;background:#f2ede3;border-radius:11px;padding:4px;gap:2px}
+  .stat-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media(max-width:720px){.stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .stat-card{background:#faf7f0;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+  .stat-num{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .stat-label{font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:820px){.stats-grid{grid-template-columns:1fr}}
+  .stats-block{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fffdf9}
+  .block-title{font-size:12.5px;font-weight:600;letter-spacing:.04em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .block-title::before{content:"";width:4px;height:12px;border-radius:2px;background:var(--accent)}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .bar-row:last-child{margin-bottom:0}
+  .bar-label{flex:0 0 54px;font-size:11.5px;color:var(--ink-soft)}
+  .bar-track{flex:1;height:9px;border-radius:5px;background:#efe9dd;overflow:hidden}
+  .bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#d0604a,#c0472f);transition:width .35s}
+  .bar-fill.ok{background:linear-gradient(90deg,#3e8a6a,#2f6b52)}
+  .bar-val{flex:0 0 auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .wrong-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #efe9dd;font-size:12.5px}
+  .wrong-item:last-child{border-bottom:0}
+  .wi-kana{font-family:'Noto Serif JP','Yu Mincho',serif;font-size:15px;min-width:66px}
+  .wi-romaji{color:var(--muted);font-size:11.5px;flex:1}
+  .wi-count{font-size:11px;color:var(--bad);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .log-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #efe9dd;font-size:12.5px;flex-wrap:wrap}
+  .log-item:last-child{border-bottom:0}
+  .log-typed{font-family:'SF Mono',ui-monospace,Consolas,monospace;color:var(--bad);text-decoration:line-through;text-decoration-color:#e0a79c}
+  .log-arrow{color:var(--muted);font-size:11px}
+  .log-correct{font-family:'SF Mono',ui-monospace,Consolas,monospace;color:var(--ok)}
+  .log-time{margin-left:auto;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .empty-note{font-size:12px;color:var(--muted);text-align:center;padding:14px 0}
+
+  /* 暂停 */
+  .pause-mask{position:absolute;inset:0;border-radius:16px;background:rgba(251,248,242,.8);display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6}
+  .pause-mask.show{display:flex}
+  .pause-title{font-size:14px;letter-spacing:.18em;color:var(--ink-soft)}
+  .stage.blurred .chars,.stage.blurred .full-answer{filter:blur(8px);opacity:.45}
+  .mini-chip.act{
+    cursor:pointer;font-family:inherit;background:var(--ink);border:1px solid var(--ink);
+    color:#fff;padding:8px 14px;font-size:12px;font-weight:500;letter-spacing:.02em;
+    transition:.15s;min-width:92px;justify-content:center;
+  }
+  .mini-chip.act:hover{background:#3a352e}
+  .mini-chip.act.paused{background:var(--accent);border-color:var(--accent)}
+  .mini-chip.act.paused:hover{background:#a93c26}
+
+  /* 提示条 */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+    background:var(--ink);color:#fff;font-size:12.5px;padding:10px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:.24s;z-index:50;box-shadow:0 18px 30px -20px rgba(0,0,0,.8);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+  .pop{animation:pop .22s ease-out}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 头部 ===== -->
+  <header>
+    <div class="brand">
+      <div class="brand-mark">あ</div>
+      <div>
+        <h1>五十音 読み方チェック</h1>
+        <p>随机出题 · 看字读音 · 自己判分</p>
+      </div>
+    </div>
+    <div class="head-right">
+      <div class="view-tabs" id="viewTabs">
+        <button class="tab on" data-view="practice">练习</button>
+        <button class="tab" data-view="stats">统计</button>
+      </div>
+      <div class="head-stats">
+        <div class="chip">已答 <b id="statTotal">0</b></div>
+        <div class="chip">正确率 <b id="statRate">—</b></div>
+        <div class="chip">连对 <b id="statStreak">0</b></div>
+        <button class="chip" id="resetStats" style="cursor:pointer;font-family:inherit">重置统计</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ===== 左：范围设置 ===== -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">检验范围</div>
+        <div class="hint" id="selSummary">已选 46 个音</div>
+      </div>
+
+      <div class="tabs" id="catTabs">
+        <button class="tab on" data-cat="seion">清音</button>
+        <button class="tab" data-cat="dakuon">浊音 · 半浊音</button>
+        <button class="tab" data-cat="yoon">拗音</button>
+      </div>
+
+      <div class="grid" id="kanaGrid"></div>
+
+      <div class="row-tools">
+        <button class="link-btn" data-act="all">全选本类</button>
+        <button class="link-btn" data-act="none">清空本类</button>
+        <button class="link-btn" data-act="invert">反选本类</button>
+        <button class="link-btn" id="weakBtn" data-act="weak">只练错题（0）</button>
+      </div>
+
+      <div class="settings">
+        <div class="setting">
+          <span class="setting-label">检验方式</span>
+          <div class="segmented" id="checkSeg">
+            <button class="seg" data-check="read">朗读自测</button>
+            <button class="seg on" data-check="type">输入罗马音</button>
+          </div>
+        </div>
+        <div class="setting">
+          <span class="setting-label">题目形式</span>
+          <div class="segmented" id="modeSeg">
+            <button class="seg on" data-mode="mix">平假名+片假名</button>
+            <button class="seg" data-mode="hira">全平假名</button>
+            <button class="seg" data-mode="kata">全片假名</button>
+          </div>
+        </div>
+        <div class="setting">
+          <span class="setting-label">每串字符数</span>
+          <div style="display:flex;align-items:center;gap:12px">
+            <input type="range" id="lenRange" min="1" max="6" step="1" value="3" style="--fill:40%">
+            <span class="len-val" id="lenVal">3 个</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 右：答题区 ===== -->
+    <section class="panel quiz-panel">
+      <div class="panel-head">
+        <div class="panel-title">现在开始</div>
+        <div class="hint" id="quizMeta">第 0 题</div>
+      </div>
+
+      <div class="timer-row">
+        <div class="mini-chip">本题 <b id="tCur">0.0s</b></div>
+        <div class="mini-chip">平均 <b id="tAvg">—</b></div>
+        <div class="mini-chip">最快 <b id="tBest">—</b></div>
+        <button class="mini-chip act" id="btnPause" style="margin-left:auto">⏸ 暂停学习</button>
+      </div>
+
+      <div class="stage" id="stage">
+        <div id="quizBody">
+          <div class="placeholder">
+            <span class="jp">あアかカ</span>
+            准备出题…
+          </div>
+        </div>
+        <div class="pause-mask" id="pauseMask">
+          <div class="pause-title">已暂停 · 计时已停止</div>
+          <button class="btn primary" id="btnResume" style="flex:0 0 auto;padding:11px 26px">继续学习</button>
+        </div>
+      </div>
+
+      <div class="result-banner" id="resultBanner"></div>
+
+      <div class="actions">
+        <button class="btn primary" id="btnReveal">显示答案<span class="kbd">空格</span></button>
+        <button class="btn ok" id="btnRight" disabled>念对了<span class="kbd">1</span></button>
+        <button class="btn bad" id="btnWrong" disabled>没念对<span class="kbd">2</span></button>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn primary" id="btnSubmit" style="display:none">提交答案<span class="kbd">Enter</span></button>
+        <button class="btn ghost" id="btnNext">下一题<span class="kbd">N</span></button>
+      </div>
+
+      <div class="footnote">
+        <b>朗读自测：</b>看题先念出来，再点「显示答案」核对并自己判分。<br>
+        <b>输入罗马音：</b>每个假名下面各有一个输入框，字母数够了就自动跳到下一个（不看对错），全部填满自动判分；回车可提前提交。<br>
+        每题从出题开始计时，判分后记录用时；念错／打错的音会进错题本，可点「只练错题」反复攻。
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===== 统计视图 ===== -->
+  <section class="panel" id="viewStats" style="display:none">
+    <div class="panel-head">
+      <div class="panel-title">学习统计</div>
+      <button class="link-btn" id="clearStats">清空统计</button>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card"><span class="stat-num" id="sTotal">0</span><span class="stat-label">总答题</span></div>
+      <div class="stat-card"><span class="stat-num" id="sRate">—</span><span class="stat-label">正确率</span></div>
+      <div class="stat-card"><span class="stat-num" id="sAvg">—</span><span class="stat-label">平均用时</span></div>
+      <div class="stat-card"><span class="stat-num" id="sKinds">0</span><span class="stat-label">错过的音</span></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stats-block">
+        <div class="block-title">平假名 / 片假名 错误率</div>
+        <div id="scriptCompare"></div>
+      </div>
+      <div class="stats-block">
+        <div class="block-title">错得最多的音</div>
+        <div id="topWrong"></div>
+      </div>
+    </div>
+
+    <div class="stats-block" style="margin-top:16px">
+      <div class="block-title">输错的罗马音记录</div>
+      <div id="wrongLog"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   数据：假名 → [平假名, 片假名, 罗马音]
+   ========================================================= */
+const DATA = {
+  seion: [
+    {label:'あ行', items:[['あ','ア','a'],['い','イ','i'],['う','ウ','u'],['え','エ','e'],['お','オ','o']]},
+    {label:'か行', items:[['か','カ','ka'],['き','キ','ki'],['く','ク','ku'],['け','ケ','ke'],['こ','コ','ko']]},
+    {label:'さ行', items:[['さ','サ','sa'],['し','シ','shi'],['す','ス','su'],['せ','セ','se'],['そ','ソ','so']]},
+    {label:'た行', items:[['た','タ','ta'],['ち','チ','chi'],['つ','ツ','tsu'],['て','テ','te'],['と','ト','to']]},
+    {label:'な行', items:[['な','ナ','na'],['に','ニ','ni'],['ぬ','ヌ','nu'],['ね','ネ','ne'],['の','ノ','no']]},
+    {label:'は行', items:[['は','ハ','ha'],['ひ','ヒ','hi'],['ふ','フ','fu'],['へ','ヘ','he'],['ほ','ホ','ho']]},
+    {label:'ま行', items:[['ま','マ','ma'],['み','ミ','mi'],['む','ム','mu'],['め','メ','me'],['も','モ','mo']]},
+    {label:'や行', items:[['や','ヤ','ya'],['ゆ','ユ','yu'],['よ','ヨ','yo']]},
+    {label:'ら行', items:[['ら','ラ','ra'],['り','リ','ri'],['る','ル','ru'],['れ','レ','re'],['ろ','ロ','ro']]},
+    {label:'わ行', items:[['わ','ワ','wa'],['を','ヲ','wo'],['ん','ン','n']]}
+  ],
+  dakuon: [
+    {label:'が行', items:[['が','ガ','ga'],['ぎ','ギ','gi'],['ぐ','グ','gu'],['げ','ゲ','ge'],['ご','ゴ','go']]},
+    {label:'ざ行', items:[['ざ','ザ','za'],['じ','ジ','ji'],['ず','ズ','zu'],['ぜ','ゼ','ze'],['ぞ','ゾ','zo']]},
+    {label:'だ行', items:[['だ','ダ','da'],['ぢ','ヂ','ji'],['づ','ヅ','zu'],['で','デ','de'],['ど','ド','do']]},
+    {label:'ば行', items:[['ば','バ','ba'],['び','ビ','bi'],['ぶ','ブ','bu'],['べ','ベ','be'],['ぼ','ボ','bo']]},
+    {label:'ぱ行', items:[['ぱ','パ','pa'],['ぴ','ピ','pi'],['ぷ','プ','pu'],['ぺ','ペ','pe'],['ぽ','ポ','po']]}
+  ],
+  yoon: [
+    {label:'きゃ', items:[['きゃ','キャ','kya'],['きゅ','キュ','kyu'],['きょ','キョ','kyo']]},
+    {label:'しゃ', items:[['しゃ','シャ','sha'],['しゅ','シュ','shu'],['しょ','ショ','sho']]},
+    {label:'ちゃ', items:[['ちゃ','チャ','cha'],['ちゅ','チュ','chu'],['ちょ','チョ','cho']]},
+    {label:'にゃ', items:[['にゃ','ニャ','nya'],['にゅ','ニュ','nyu'],['にょ','ニョ','nyo']]},
+    {label:'ひゃ', items:[['ひゃ','ヒャ','hya'],['ひゅ','ヒュ','hyu'],['ひょ','ヒョ','hyo']]},
+    {label:'みゃ', items:[['みゃ','ミャ','mya'],['みゅ','ミュ','myu'],['みょ','ミョ','myo']]},
+    {label:'りゃ', items:[['りゃ','リャ','rya'],['りゅ','リュ','ryu'],['りょ','リョ','ryo']]},
+    {label:'ぎゃ', items:[['ぎゃ','ギャ','gya'],['ぎゅ','ギュ','gyu'],['ぎょ','ギョ','gyo']]},
+    {label:'じゃ', items:[['じゃ','ジャ','ja'],['じゅ','ジュ','ju'],['じょ','ジョ','jo']]},
+    {label:'びゃ', items:[['びゃ','ビャ','bya'],['びゅ','ビュ','byu'],['びょ','ビョ','byo']]},
+    {label:'ぴゃ', items:[['ぴゃ','ピャ','pya'],['ぴゅ','ピュ','pyu'],['ぴょ','ピョ','pyo']]}
+  ]
+};
+const CATS = ['seion','dakuon','yoon'];
+
+/* =========================================================
+   状态
+   ========================================================= */
+const state = {
+  cat: 'seion',
+  mode: 'mix',
+  check: 'type',
+  len: 3,
+  sel: {seion:new Set(), dakuon:new Set(), yoon:new Set()},
+  current: null,
+  revealed: false,
+  qIndex: 0,
+  stats: {total:0, right:0, streak:0, best:0},
+  times: {sum:0, count:0, best:null},
+  data: {map:{}, log:[], timeSum:0, count:0},
+  startAt: 0,
+  acc: 0,
+  running: false,
+  paused: false,
+  autoPaused: false,
+  qt: null,
+  weak: new Set(),
+  weakOnly: false
+};
+
+const key = (cat, ri, ii) => cat + '|' + ri + '|' + ii;
+
+/* 可接受的其它罗马音写法 */
+const ALT = {
+  shi:['shi','si'], chi:['chi','ti'], tsu:['tsu','tu'], fu:['fu','hu'],
+  ji:['ji','zi','di'], zu:['zu','du'], wo:['wo','o'], n:['n','nn'],
+  sha:['sha','sya'], shu:['shu','syu'], sho:['sho','syo'],
+  cha:['cha','tya'], chu:['chu','tyu'], cho:['cho','tyo'],
+  ja:['ja','zya','jya'], ju:['ju','zyu','jyu'], jo:['jo','zyo','jyo']
+};
+const altsOf = r => ALT[r] || [r];
+const lengthsOf = r => Array.from(new Set(altsOf(r).map(a => a.length)));
+
+function buildRegex(chars){
+  return new RegExp('^' + chars.map(c => '(?:' + altsOf(c.r).join('|') + ')').join('') + '$');
+}
+function normalize(str){
+  return String(str).toLowerCase().replace(/[\s\-_,.·\/'"]/g, '');
+}
+
+/* 整串没打对时，逐个音对齐，判断哪几个音其实打对了 */
+function matchFlags(chars, s){
+  const n = chars.length;
+  const memo = new Map();
+  function f(i, j){
+    if (i === n) return {score:0, flags:[]};
+    const mk = i + ',' + j;
+    if (memo.has(mk)) return memo.get(mk);
+    const skip = f(i + 1, j);
+    let best = {score: skip.score, flags: [false].concat(skip.flags)};
+    for (const alt of altsOf(chars[i].r)){
+      if (s.startsWith(alt, j)){
+        const sub = f(i + 1, j + alt.length);
+        if (1 + sub.score > best.score){
+          best = {score: 1 + sub.score, flags: [true].concat(sub.flags)};
+        }
+      }
+    }
+    memo.set(mk, best);
+    return best;
+  }
+  return f(0, 0).flags;
+}
+
+/* ---------- 计时（支持暂停） ---------- */
+let timerId = null;
+const fmt = s => (s < 10 ? s.toFixed(1) : (Math.round(s * 10) / 10).toString()) + 's';
+
+function clearTimer(){ if (timerId){ clearInterval(timerId); timerId = null; } }
+function elapsedMs(){ return state.acc + (state.running ? performance.now() - state.startAt : 0); }
+function tick(){ document.getElementById('tCur').textContent = fmt(elapsedMs() / 1000); }
+function startTimer(){
+  clearTimer();
+  state.acc = 0;
+  state.startAt = performance.now();
+  state.running = true;
+  tick();
+  timerId = setInterval(tick, 100);
+}
+function pauseTimer(){
+  if (!state.running) return;
+  state.acc += performance.now() - state.startAt;
+  state.running = false;
+  clearTimer();
+  tick();
+}
+function resumeTimer(){
+  if (state.running) return;
+  state.startAt = performance.now();
+  state.running = true;
+  clearTimer();
+  timerId = setInterval(tick, 100);
+}
+function stopTimer(){
+  if (state.running){
+    state.acc += performance.now() - state.startAt;
+    state.running = false;
+  }
+  clearTimer();
+  tick();
+  return state.acc / 1000;
+}
+function recordTime(s){
+  state.times.count++;
+  state.times.sum += s;
+  if (state.times.best == null || s < state.times.best) state.times.best = s;
+  document.getElementById('tAvg').textContent = (state.times.sum / state.times.count).toFixed(1) + 's';
+  document.getElementById('tBest').textContent = state.times.best.toFixed(1) + 's';
+}
+
+/* ---------- 统计存取 ---------- */
+const STORE_KEY = 'kanaQuizStats_v1';
+function saveData(){
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      data: state.data,
+      stats: state.stats,
+      times: state.times
+    }));
+  } catch(e){}
+}
+function loadData(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    if (o.data) state.data = Object.assign({map:{}, log:[], timeSum:0, count:0}, o.data);
+    if (o.stats) state.stats = Object.assign({total:0, right:0, streak:0, best:0}, o.stats);
+    if (o.times) state.times = Object.assign({sum:0, count:0, best:null}, o.times);
+  } catch(e){}
+}
+function pct(a, b){ return b ? Math.round(a / b * 100) + '%' : '—'; }
+
+function initSelection(){
+  DATA.seion.forEach((row, ri) => row.items.forEach((_, ii) => state.sel.seion.add(key('seion', ri, ii))));
+}
+
+function totalOf(cat){
+  return DATA[cat].reduce((s, r) => s + r.items.length, 0);
+}
+function selectedAll(){
+  return CATS.reduce((s, c) => s + state.sel[c].size, 0);
+}
+
+/* 出题池：所有分类中被选中的音 */
+function buildPool(){
+  const pool = [];
+  CATS.forEach(cat => {
+    DATA[cat].forEach((row, ri) => row.items.forEach((it, ii) => {
+      const k = key(cat, ri, ii);
+      if (!state.sel[cat].has(k)) return;
+      if (state.weakOnly && !state.weak.has(k)) return;
+      pool.push({k, h:it[0], ka:it[1], r:it[2]});
+    }));
+  });
+  return pool;
+}
+
+/* =========================================================
+   渲染：假名网格
+   ========================================================= */
+function renderGrid(){
+  const rows = DATA[state.cat];
+  const grid = document.getElementById('kanaGrid');
+  grid.innerHTML = rows.map((row, ri) => {
+    const allOn = row.items.every((_, ii) => state.sel[state.cat].has(key(state.cat, ri, ii)));
+    const cells = row.items.map((it, ii) => {
+      const k = key(state.cat, ri, ii);
+      const on = state.sel[state.cat].has(k) ? ' on' : '';
+      return '<button type="button" class="cell' + on + '" data-k="' + k + '">' +
+        '<span class="cell-kana">' + it[0] + '<i>' + it[1] + '</i></span>' +
+        '<span class="cell-romaji">' + it[2] + '</span>' +
+        '</button>';
+    }).join('');
+    return '<div class="grid-row">' +
+      '<button type="button" class="row-label' + (allOn ? ' on' : '') + '" data-row="' + ri + '">' + row.label + '</button>' +
+      '<div class="cells">' + cells + '</div>' +
+      '</div>';
+  }).join('');
+  updateSummary();
+}
+
+function updateSummary(){
+  document.getElementById('selSummary').textContent =
+    '已选 ' + selectedAll() + ' 个音（本类 ' + state.sel[state.cat].size + '/' + totalOf(state.cat) + '）';
+  const weakBtn = document.getElementById('weakBtn');
+  weakBtn.textContent = '只练错题（' + state.weak.size + '）';
+  weakBtn.classList.toggle('on', state.weakOnly);
+}
+
+function updateStats(){
+  const s = state.stats;
+  document.getElementById('statTotal').textContent = s.total;
+  document.getElementById('statRate').textContent = s.total ? Math.round(s.right / s.total * 100) + '%' : '—';
+  document.getElementById('statStreak').textContent = s.streak;
+  document.getElementById('quizMeta').textContent = state.qIndex ? '第 ' + state.qIndex + ' 题 · 范围 ' + buildPool().length + ' 个音' : '第 0 题';
+}
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+function renderStats(){
+  const d = state.data;
+  const total = state.stats.total, right = state.stats.right;
+  document.getElementById('sTotal').textContent = total;
+  document.getElementById('sRate').textContent = pct(right, total);
+  document.getElementById('sAvg').textContent = d.count ? (d.timeSum / d.count).toFixed(1) + 's' : '—';
+
+  const entries = Object.values(d.map);
+  document.getElementById('sKinds').textContent = entries.filter(e => e.hiraWrong + e.kataWrong > 0).length;
+
+  /* 平假名 / 片假名 对比 */
+  let hT = 0, hW = 0, kT = 0, kW = 0;
+  entries.forEach(e => { hT += e.hiraTotal; hW += e.hiraWrong; kT += e.kataTotal; kW += e.kataWrong; });
+  const box = document.getElementById('scriptCompare');
+  if (!hT && !kT){
+    box.innerHTML = '<div class="empty-note">还没有答题记录</div>';
+  } else {
+    const maxErr = Math.max(hW, kW, 1);
+    const row = (label, t, w) =>
+      '<div class="bar-row"><span class="bar-label">' + label + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + (w / maxErr * 100).toFixed(1) + '%"></div></div>' +
+      '<span class="bar-val">错 ' + w + '/' + t + ' · ' + pct(w, t) + '</span></div>';
+    box.innerHTML = row('平假名', hT, hW) + row('片假名', kT, kW);
+  }
+
+  /* 错得最多的音 */
+  const top = entries.filter(e => e.hiraWrong + e.kataWrong > 0)
+    .sort((a, b) => (b.hiraWrong + b.kataWrong) - (a.hiraWrong + a.kataWrong))
+    .slice(0, 10);
+  document.getElementById('topWrong').innerHTML = top.length
+    ? top.map(e => {
+        const w = e.hiraWrong + e.kataWrong, t = e.hiraTotal + e.kataTotal;
+        return '<div class="wrong-item"><span class="wi-kana">' + esc(e.h) + ' ' + esc(e.ka) + '</span>' +
+          '<span class="wi-romaji">' + esc(e.r) + '</span>' +
+          '<span class="wi-count">错 ' + w + ' / 共 ' + t + '</span></div>';
+      }).join('')
+    : '<div class="empty-note">还没有错题，继续保持</div>';
+
+  /* 输错的罗马音记录 */
+  document.getElementById('wrongLog').innerHTML = d.log.length
+    ? d.log.slice(0, 20).map(it =>
+        '<div class="log-item">' +
+          '<span class="log-typed">' + esc(it.typed) + '</span>' +
+          '<span class="log-arrow">应为</span>' +
+          '<span class="log-correct">' + esc(it.correct) + '</span>' +
+          (it.kana ? '<span style="font-family:\'Noto Serif JP\',serif;color:var(--muted);font-size:12px">' + esc(it.kana) + '</span>' : '') +
+          '<span class="log-time">' + (it.t != null ? it.t.toFixed(1) + 's' : '') + '</span>' +
+        '</div>').join('')
+    : '<div class="empty-note">输入模式打错时，这里会记录你输入的原文、正确读音和用时</div>';
+}
+
+/* ---------- 暂停 ---------- */
+function setPaused(p){
+  state.paused = p;
+  document.getElementById('pauseMask').classList.toggle('show', p);
+  document.getElementById('stage').classList.toggle('blurred', p);
+  document.getElementById('btnPause').textContent = p ? '▶ 继续学习' : '⏸ 暂停学习';
+  document.getElementById('btnPause').classList.toggle('paused', p);
+  if (p) pauseTimer();
+  else if (!state.revealed) resumeTimer();
+  syncButtons();
+  if (!p && state.check === 'type' && !state.revealed){
+    setTimeout(() => { try { const el = document.querySelector('.k-input:not([disabled])'); if (el) el.focus(); } catch(e){} }, 60);
+  }
+}
+
+/* =========================================================
+   出题
+   ========================================================= */
+function newQuestion(){
+  if (state.paused) return;
+  const pool = buildPool();
+  if (!pool.length){
+    toast(state.weakOnly ? '错题本是空的，先正常练一轮吧' : '请先在左边至少选中一个假名');
+    if (state.weakOnly){ state.weakOnly = false; updateSummary(); }
+    return;
+  }
+  const chars = [];
+  for (let i = 0; i < state.len; i++){
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const useKata = state.mode === 'kata' || (state.mode === 'mix' && Math.random() < 0.5);
+    chars.push({k:pick.k, r:pick.r, h:pick.h, ka:pick.ka, isKata:useKata, display: useKata ? pick.ka : pick.h});
+  }
+  state.current = chars;
+  state.revealed = false;
+  state.qt = null;
+  state.qIndex++;
+  resetInput();
+  renderQuiz();
+  updateStats();
+  syncButtons();
+  startTimer();
+}
+
+function renderQuiz(){
+  const body = document.getElementById('quizBody');
+  const chars = state.current;
+  const isType = state.check === 'type';
+  body.className = 'pop';
+  body.innerHTML = '<div class="chars">' + chars.map((c, i) =>
+      '<div class="char' + (isType ? ' type' : '') + '">' +
+        '<span class="glyph">' + c.display + '</span>' +
+        (isType ? '<input class="k-input" data-i="' + i + '" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8" aria-label="第' + (i + 1) + '个音">' : '') +
+        '<span class="romaji' + (state.revealed ? ' show' : '') + '">' + c.r + '</span>' +
+      '</div>'
+    ).join('') + '</div>' +
+    '<div class="full-answer' + (state.revealed ? ' show' : '') + '" id="fullAnswer" style="margin-top:16px">' +
+      chars.map(c => c.r).join(' · ') +
+    '</div>';
+  if (isType && !state.revealed) focusInput(0);
+}
+
+function focusInput(i){
+  const el = document.querySelector('.k-input[data-i="' + i + '"]');
+  if (el && !el.disabled) el.focus();
+}
+
+function syncButtons(){
+  const has = !!state.current;
+  const isType = state.check === 'type';
+  const paused = state.paused;
+  const rv = document.getElementById('btnReveal');
+  const rb = document.getElementById('btnRight');
+  const wb = document.getElementById('btnWrong');
+  rv.style.display = isType ? 'none' : '';
+  rb.style.display = isType ? 'none' : '';
+  wb.style.display = isType ? 'none' : '';
+  rv.textContent = state.revealed ? '收起答案' : '显示答案';
+  rv.disabled = !has || paused;
+  rb.disabled = !(has && state.revealed) || paused;
+  wb.disabled = !(has && state.revealed) || paused;
+  document.getElementById('btnNext').disabled = paused;
+  const sb = document.getElementById('btnSubmit');
+  sb.style.display = isType ? '' : 'none';
+  sb.disabled = !has || paused || state.revealed;
+  document.querySelectorAll('.k-input').forEach(el => { el.disabled = paused || state.revealed; });
+}
+
+function resetInput(){
+  const b = document.getElementById('resultBanner');
+  b.className = 'result-banner';
+  b.textContent = '';
+}
+
+function reveal(){
+  if (state.check === 'type' || state.paused) return;
+  if (!state.current){ newQuestion(); return; }
+  state.revealed = !state.revealed;
+  if (state.revealed && state.qt == null) state.qt = stopTimer();
+  renderQuiz();
+  syncButtons();
+}
+
+function judgeCore(ok, t, logs, flags){
+  const chars = state.current || [];
+  const flagsArr = ok ? chars.map(() => true) : (flags || chars.map(() => false));
+  state.stats.total++;
+  if (ok){
+    state.stats.right++;
+    state.stats.streak++;
+    state.stats.best = Math.max(state.stats.best, state.stats.streak);
+  } else {
+    state.stats.streak = 0;
+    chars.forEach((c, i) => { if (!flagsArr[i]) state.weak.add(c.k); });
+  }
+  recordTime(t);
+
+  /* 按单个音 + 平/片假名分别记账（逐字判定，避免一错全错） */
+  chars.forEach((c, i) => {
+    const charOk = flagsArr[i];
+    let e = state.data.map[c.k];
+    if (!e){
+      e = state.data.map[c.k] = {h:c.h, ka:c.ka, r:c.r, hiraTotal:0, hiraWrong:0, kataTotal:0, kataWrong:0};
+    }
+    if (c.isKata){ e.kataTotal++; if (!charOk) e.kataWrong++; }
+    else { e.hiraTotal++; if (!charOk) e.hiraWrong++; }
+  });
+  if (logs && logs.length){
+    state.data.log = logs.map(l => Object.assign({t: t}, l)).concat(state.data.log).slice(0, 40);
+  }
+  state.data.timeSum += t;
+  state.data.count++;
+  saveData();
+
+  updateSummary();
+  updateStats();
+  renderStats();
+}
+
+/* 朗读模式：自己判分 */
+function judge(ok){
+  if (!state.current || !state.revealed || state.paused) return;
+  const t = state.qt != null ? state.qt : stopTimer();
+  judgeCore(ok, t, null);
+  newQuestion();
+}
+
+/* 输入模式：逐格判分 */
+function submit(){
+  if (!state.current || state.check !== 'type' || state.paused || state.revealed) return;
+  const inputs = Array.from(document.querySelectorAll('.k-input'));
+  if (!inputs.length) return;
+  const vals = inputs.map(el => normalize(el.value));
+  if (vals.every(v => !v)){ toast('先填上读音再提交'); return; }
+
+  const t = stopTimer();
+  const flags = state.current.map((c, i) => !!vals[i] && altsOf(c.r).includes(vals[i]));
+  const ok = flags.every(Boolean);
+  state.revealed = true;
+
+  inputs.forEach((el, i) => {
+    el.disabled = true;
+    el.classList.add(flags[i] ? 'ok' : 'bad');
+  });
+  document.querySelectorAll('#quizBody .romaji').forEach(el => el.classList.add('show'));
+  const fa = document.getElementById('fullAnswer');
+  if (fa) fa.classList.add('show');
+
+  const banner = document.getElementById('resultBanner');
+  banner.textContent = ok
+    ? '✓ 全对 · 用时 ' + fmt(t)
+    : '✗ 错了 ' + flags.filter(f => !f).length + ' 个 · 用时 ' + fmt(t);
+  banner.className = 'result-banner show ' + (ok ? 'ok' : 'bad');
+
+  const logs = [];
+  state.current.forEach((c, i) => {
+    if (!flags[i]) logs.push({typed: vals[i] || '（空）', correct: c.r, kana: c.display});
+  });
+  judgeCore(ok, t, logs.length ? logs : null, flags);
+  syncButtons();
+  if (ok) setTimeout(() => { if (state.check === 'type' && !state.paused) newQuestion(); }, 900);
+}
+
+/* =========================================================
+   交互绑定
+   ========================================================= */
+document.getElementById('catTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  state.cat = btn.dataset.cat;
+  document.querySelectorAll('#catTabs .tab').forEach(t => t.classList.toggle('on', t === btn));
+  renderGrid();
+});
+
+document.getElementById('kanaGrid').addEventListener('click', e => {
+  const cell = e.target.closest('.cell');
+  if (cell){
+    const k = cell.dataset.k;
+    const set = state.sel[state.cat];
+    set.has(k) ? set.delete(k) : set.add(k);
+    renderGrid();
+    updateStats();
+    return;
+  }
+  const rowBtn = e.target.closest('.row-label');
+  if (rowBtn){
+    const ri = Number(rowBtn.dataset.row);
+    const row = DATA[state.cat][ri];
+    const set = state.sel[state.cat];
+    const allOn = row.items.every((_, ii) => set.has(key(state.cat, ri, ii)));
+    row.items.forEach((_, ii) => {
+      const k = key(state.cat, ri, ii);
+      allOn ? set.delete(k) : set.add(k);
+    });
+    renderGrid();
+    updateStats();
+  }
+});
+
+document.querySelector('.row-tools').addEventListener('click', e => {
+  const btn = e.target.closest('.link-btn');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const cat = state.cat;
+  if (act === 'all'){
+    DATA[cat].forEach((row, ri) => row.items.forEach((_, ii) => state.sel[cat].add(key(cat, ri, ii))));
+  } else if (act === 'none'){
+    state.sel[cat].clear();
+  } else if (act === 'invert'){
+    DATA[cat].forEach((row, ri) => row.items.forEach((_, ii) => {
+      const k = key(cat, ri, ii);
+      state.sel[cat].has(k) ? state.sel[cat].delete(k) : state.sel[cat].add(k);
+    }));
+  } else if (act === 'weak'){
+    if (!state.weak.size){ toast('还没有错题，先练一轮吧'); return; }
+    state.weakOnly = !state.weakOnly;
+  }
+  renderGrid();
+  updateStats();
+});
+
+document.getElementById('modeSeg').addEventListener('click', e => {
+  const btn = e.target.closest('.seg');
+  if (!btn) return;
+  state.mode = btn.dataset.mode;
+  document.querySelectorAll('#modeSeg .seg').forEach(s => s.classList.toggle('on', s === btn));
+});
+
+document.getElementById('checkSeg').addEventListener('click', e => {
+  const btn = e.target.closest('.seg');
+  if (!btn) return;
+  state.check = btn.dataset.check;
+  document.querySelectorAll('#checkSeg .seg').forEach(s => s.classList.toggle('on', s === btn));
+  newQuestion();
+});
+
+/* 每格输入：字符数够就跳下一格（不论对错），全部填满自动提交 */
+document.getElementById('quizBody').addEventListener('input', e => {
+  const el = e.target;
+  if (!el.classList || !el.classList.contains('k-input')) return;
+  if (state.paused || state.revealed || !state.current) return;
+  const i = Number(el.dataset.i);
+  const v = normalize(el.value);
+  const lens = lengthsOf(state.current[i].r);
+  if (v && lens.indexOf(v.length) > -1 && i < state.current.length - 1) focusInput(i + 1);
+  const inputs = Array.from(document.querySelectorAll('.k-input'));
+  const allFilled = inputs.every(inp => {
+    const k = Number(inp.dataset.i);
+    const val = normalize(inp.value);
+    return val && lengthsOf(state.current[k].r).indexOf(val.length) > -1;
+  });
+  if (allFilled) setTimeout(submit, 150);
+});
+
+document.getElementById('quizBody').addEventListener('keydown', e => {
+  const el = e.target;
+  if (!el.classList || !el.classList.contains('k-input')) return;
+  const i = Number(el.dataset.i);
+  if (e.key === 'Enter'){ e.preventDefault(); submit(); }
+  else if (e.key === 'Backspace' && !el.value && i > 0){
+    e.preventDefault();
+    focusInput(i - 1);
+  }
+});
+
+const lenRange = document.getElementById('lenRange');
+function syncLen(){
+  state.len = Number(lenRange.value);
+  document.getElementById('lenVal').textContent = state.len + ' 个';
+  const pct = (state.len - 1) / (Number(lenRange.max) - 1) * 100;
+  lenRange.style.setProperty('--fill', pct + '%');
+}
+lenRange.addEventListener('input', syncLen);
+
+document.getElementById('btnReveal').addEventListener('click', reveal);
+document.getElementById('btnRight').addEventListener('click', () => judge(true));
+document.getElementById('btnWrong').addEventListener('click', () => judge(false));
+document.getElementById('btnNext').addEventListener('click', newQuestion);
+document.getElementById('btnSubmit').addEventListener('click', submit);
+document.getElementById('resetStats').addEventListener('click', () => {
+  state.stats = {total:0, right:0, streak:0, best:0};
+  state.times = {sum:0, count:0, best:null};
+  state.qIndex = 0;
+  state.weak.clear();
+  state.weakOnly = false;
+  document.getElementById('tAvg').textContent = '—';
+  document.getElementById('tBest').textContent = '—';
+  updateStats();
+  updateSummary();
+  toast('统计已重置');
+});
+
+/* 视图切换 */
+function setView(v){
+  const isStats = v === 'stats';
+  document.querySelector('.layout').style.display = isStats ? 'none' : '';
+  document.getElementById('viewStats').style.display = isStats ? '' : 'none';
+  document.querySelectorAll('#viewTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.view === v));
+  if (isStats){
+    if (!state.paused){ state.autoPaused = true; setPaused(true); }
+    renderStats();
+  } else if (state.autoPaused){
+    state.autoPaused = false;
+    setPaused(false);
+  }
+}
+document.getElementById('viewTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (btn) setView(btn.dataset.view);
+});
+
+/* 暂停 / 继续 */
+document.getElementById('btnPause').addEventListener('click', () => setPaused(!state.paused));
+document.getElementById('btnResume').addEventListener('click', () => setPaused(false));
+
+/* 清空统计 */
+function clearAllStats(){
+  state.stats = {total:0, right:0, streak:0, best:0};
+  state.times = {sum:0, count:0, best:null};
+  state.data = {map:{}, log:[], timeSum:0, count:0};
+  state.qIndex = 0;
+  state.weak.clear();
+  state.weakOnly = false;
+  saveData();
+  document.getElementById('tAvg').textContent = '—';
+  document.getElementById('tBest').textContent = '—';
+  updateStats();
+  updateSummary();
+  renderStats();
+}
+document.getElementById('resetStats').addEventListener('click', () => {
+  clearAllStats();
+  toast('统计已重置');
+});
+document.getElementById('clearStats').addEventListener('click', () => {
+  clearAllStats();
+  toast('统计已清空');
+});
+
+/* 键盘 */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (state.paused){
+    if (e.code === 'Space' || e.key === 'Enter'){ e.preventDefault(); setPaused(false); }
+    return;
+  }
+  if (e.code === 'Space'){ e.preventDefault(); if (state.current) reveal(); else newQuestion(); }
+  else if (e.key === '1'){ judge(true); }
+  else if (e.key === '2'){ judge(false); }
+  else if (e.key.toLowerCase() === 'n'){ newQuestion(); }
+  else if (e.key.toLowerCase() === 'p'){ setPaused(true); }
+});
+
+/* 提示 */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+/* 启动 */
+loadData();
+initSelection();
+renderGrid();
+syncLen();
+updateStats();
+if (state.times.best != null) document.getElementById('tBest').textContent = state.times.best.toFixed(1) + 's';
+if (state.times.count) document.getElementById('tAvg').textContent = (state.times.sum / state.times.count).toFixed(1) + 's';
+renderStats();
+newQuestion();
+syncButtons();
+</script>
+<script>
+/* PWA：注册 Service Worker，安装后可离线使用 */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>

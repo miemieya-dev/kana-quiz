@@ -1,0 +1,19 @@
+{
+  "name": "kana-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "五十音 読み方チェック — 随机出题的假名读音自测工具",
+  "scripts": {
+    "start": "npx --yes serve . -l 8080",
+    "serve": "npx --yes serve . -l 8080"
+  },
+  "keywords": [
+    "japanese",
+    "kana",
+    "hiragana",
+    "katakana",
+    "quiz",
+    "pwa"
+  ],
+  "license": "MIT"
+}
