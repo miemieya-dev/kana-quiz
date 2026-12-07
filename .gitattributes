@@ -1,0 +1,11 @@
+# 统一换行，避免 Windows / macOS 互相打开脚本时报错
+* text=auto
+
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.sh      text eol=lf
+*.command text eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary

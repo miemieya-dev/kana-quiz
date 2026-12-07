@@ -18,29 +18,58 @@
 - **统计页**：总答题、正确率、平均用时、平假名与片假名各自的错误率、错得最多的音、最近输错的罗马音记录
 - **本地存储**：统计与错题记录存在浏览器 localStorage，刷新不丢
 
-## 快速开始
+## 一键启动
 
-### 方式一：直接打开
+不需要装任何依赖，双击就行：
 
-双击 `index.html` 即可，全部功能可用（PWA 安装除外，浏览器不允许 `file://` 注册 Service Worker）。
+| 系统 | 操作 |
+| --- | --- |
+| Windows | 双击 `start.bat` |
+| macOS | 双击 `start.command` |
+| Linux | 终端执行 `./start.sh` |
 
-### 方式二：本地起个服务（推荐，可用 PWA 安装）
+脚本会自动挑一个没被占用的端口（默认 8123），起本地服务，并打开浏览器。**关闭脚本窗口即停止服务**，练习数据存在浏览器里，不会丢。
+
+脚本会按这个顺序找运行环境，任意一个有就行：
+
+1. `py -3` / `python`（Windows 装了 Python 即可，自带 http.server）
+2. `python3`（macOS、Linux 一般自带）
+3. `node`（走自带的 `server.js`，同样零依赖）
+4. 都没有 → 直接用浏览器打开 `index.html`，练习与统计照常可用，只是不能装成应用
+
+### 手动启动（如果你更习惯命令行）
 
 ```bash
-npm start          # 等价于 npx serve . -l 8080
+npm start                    # Node：node server.js，默认 8123 端口
+python -m http.server 8123   # 或者用 Python 自带的
+node server.js 9000          # 指定端口
 ```
 
-或者不用 Node：
+然后访问 <http://localhost:8123>。
 
-```bash
-python -m http.server 8080
+## 交给 AI 助手部署
+
+把下面这段整段复制给豆包（或任意支持本机操作的 AI 助手），它就能把项目拉到你电脑上并启动：
+
+```
+帮我在本地部署这个项目：https://github.com/miemieya-dev/kana-quiz
+
+1. git clone 到 D:\projects\kana-quiz（路径可换）
+2. 进入该目录后启动：
+   - Windows 运行 start.bat
+   - macOS 运行 bash start.command
+   - Linux 运行 bash start.sh
+3. 启动后浏览器会自动打开 http://localhost:8123/
+4. 把这个地址告诉我，并确认页面能正常显示假名
 ```
 
-然后访问 <http://localhost:8080>。
+如果 clone 卡在网络上，也可以直接下载仓库 zip 解压，再执行第 2 步。
 
-### 方式三：安装成桌面 / 手机应用
+## 安装成桌面 / 手机应用
 
-打开上面的 localhost 地址（或部署到任意 https 站点）后：
+### 安装步骤
+
+打开上面的 localhost 地址后：
 
 - **桌面 Chrome / Edge**：地址栏右侧出现「安装」图标，点击即可装成独立窗口应用
 - **Android Chrome**：菜单 →「添加到主屏幕」
@@ -74,6 +103,10 @@ python -m http.server 8080
 ```
 kana-quiz/
 ├── index.html              # 全部逻辑与样式（单文件应用）
+├── start.bat               # Windows 一键启动
+├── start.command           # macOS 双击启动
+├── start.sh                # Linux / 通用 shell 启动
+├── server.js               # 零依赖静态服务器（有 Node 时使用）
 ├── manifest.webmanifest    # PWA 清单
 ├── sw.js                   # Service Worker，离线缓存
 ├── icons/                  # 应用图标 192 / 512
